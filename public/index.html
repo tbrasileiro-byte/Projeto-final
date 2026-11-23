@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EntregaJá</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>EntregaJá</h1>
+        <p>Seu delivery de comida</p>
+    </header>
+
+    <section id="login-section">
+        <h2>Login</h2>
+
+        <form id="login-form">
+            <input
+                type="email"
+                id="email"
+                placeholder="E-mail"
+                required
+            >
+
+            <input
+                type="password"
+                id="senha"
+                placeholder="Senha"
+                required
+            >
+
+            <button type="submit">Entrar</button>
+        </form>
+
+        <p id="login-mensagem"></p>
+
+    <div id="usuario-logado"></div>
+
+    <button id="logout-button">Sair</button>
+    
+    </section>
+
+    <main>
+
+        <h2>Restaurantes</h2>
+
+        <div id="restaurantes" class="lista"></div>
+
+        <h2>Produtos</h2>
+
+        <div id="produtos" class="lista"></div>
+
+    </main>
+
+    <script src="app.js"></script>
+
+</body>
+</html>
