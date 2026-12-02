@@ -2,6 +2,7 @@ require('dotenv').config();
 
 const express = require('express');
 const { Pool } = require('pg');
+const { createClient } = require('redis');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const client = require('prom-client');
@@ -68,6 +69,49 @@ const pool = new Pool({
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD
 });
+const redisClient = createClient({
+    socket: {
+        host: process.env.REDIS_HOST,
+        port: Number(process.env.REDIS_PORT || 6379)
+    },
+    password: process.env.REDIS_PASSWORD
+});
+
+redisClient.on('error', (erro) => {
+    console.error('Erro no Redis:', erro.message);
+});
+
+redisClient.connect()
+    .then(() => console.log('Redis conectado com sucesso'))
+    .catch((erro) => console.error('Falha ao conectar ao Redis:', erro.message));
+
+async function consultarComCache(chave, consulta) {
+    if (redisClient.isReady) {
+        try {
+            const cache = await redisClient.get(chave);
+
+            if (cache !== null) {
+                console.log(`Cache encontrado: ${chave}`);
+                return JSON.parse(cache);
+            }
+        } catch (erro) {
+            console.error('Erro ao consultar cache:', erro.message);
+        }
+    }
+
+    const dados = await consulta();
+
+    if (redisClient.isReady) {
+        try {
+            await redisClient.setEx(chave, 60, JSON.stringify(dados));
+            console.log(`Cache armazenado: ${chave}`);
+        } catch (erro) {
+            console.error('Erro ao armazenar cache:', erro.message);
+        }
+    }
+
+    return dados;
+}
 function autenticarToken(req, res, next) {
     const autorizacao = req.headers['authorization'];
 
@@ -121,17 +165,24 @@ app.get('/teste', async (req, res) => {
 
 app.get('/api/restaurantes', async (req, res) => {
     try {
-        const resultado = await pool.query(`
-            SELECT
-                id,
-                nome,
-                descricao,
-                imagem_url
-            FROM restaurantes
-            ORDER BY id
-        `);
+        const dados = await consultarComCache(
+            'rappi:restaurantes',
+            async () => {
+                const resultado = await pool.query(`
+                    SELECT
+                        id,
+                        nome,
+                        descricao,
+                        imagem_url
+                    FROM restaurantes
+                    ORDER BY id
+                `);
 
-        res.json(resultado.rows);
+                return resultado.rows;
+            }
+        );
+
+        res.json(dados);
     } catch (erro) {
         console.error(erro);
 
@@ -141,27 +192,35 @@ app.get('/api/restaurantes', async (req, res) => {
     }
 });
 
+
 app.get('/api/produtos', async (req, res) => {
     try {
-        const resultado = await pool.query(`
-            SELECT
-                p.id,
-                p.nome,
-                p.descricao,
-                p.preco,
-                p.imagem_url,
-                p.disponivel,
-                r.nome AS restaurante,
-                c.nome AS categoria
-            FROM produtos p
-            JOIN restaurantes r
-                ON r.id = p.restaurante_id
-            LEFT JOIN categorias c
-                ON c.id = p.categoria_id
-            ORDER BY p.id
-        `);
+        const dados = await consultarComCache(
+            'rappi:produtos',
+            async () => {
+                const resultado = await pool.query(`
+                    SELECT
+                        p.id,
+                        p.nome,
+                        p.descricao,
+                        p.preco,
+                        p.imagem_url,
+                        p.disponivel,
+                        r.nome AS restaurante,
+                        c.nome AS categoria
+                    FROM produtos p
+                    JOIN restaurantes r
+                        ON r.id = p.restaurante_id
+                    LEFT JOIN categorias c
+                        ON c.id = p.categoria_id
+                    ORDER BY p.id
+                `);
 
-        res.json(resultado.rows);
+                return resultado.rows;
+            }
+        );
+
+        res.json(dados);
     } catch (erro) {
         console.error(erro);
 
@@ -170,6 +229,7 @@ app.get('/api/produtos', async (req, res) => {
         });
     }
 });
+
 
 app.post('/api/usuarios', async (req, res) => {
     try {
