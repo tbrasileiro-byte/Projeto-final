@@ -2,3 +2,5 @@
 node_modules/
 .env
 *.log
+global-bundle.pem
+server.js.save
