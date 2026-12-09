@@ -2,8 +2,8 @@ require('dotenv').config();
 
 const express = require('express');
 const { Pool } = require('pg');
-const { createClient } = require('redis');
 const bcrypt = require('bcrypt');
+const fs = require('fs');
 const jwt = require('jsonwebtoken');
 const client = require('prom-client');
 const registro = new client.Registry();
@@ -67,50 +67,14 @@ const pool = new Pool({
     port: process.env.DB_PORT,
     database: process.env.DB_NAME,
     user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD
+    password: process.env.DB_PASSWORD,
+    ssl: {
+        ca: fs.readFileSync('/home/ec2-user/Projeto-final/global-bundle.pem').toString(),
+        rejectUnauthorized: true
+	}
 });
-const redisClient = createClient({
-    socket: {
-        host: process.env.REDIS_HOST,
-        port: Number(process.env.REDIS_PORT || 6379)
-    },
-    password: process.env.REDIS_PASSWORD
-});
-
-redisClient.on('error', (erro) => {
-    console.error('Erro no Redis:', erro.message);
-});
-
-redisClient.connect()
-    .then(() => console.log('Redis conectado com sucesso'))
-    .catch((erro) => console.error('Falha ao conectar ao Redis:', erro.message));
-
 async function consultarComCache(chave, consulta) {
-    if (redisClient.isReady) {
-        try {
-            const cache = await redisClient.get(chave);
-
-            if (cache !== null) {
-                console.log(`Cache encontrado: ${chave}`);
-                return JSON.parse(cache);
-            }
-        } catch (erro) {
-            console.error('Erro ao consultar cache:', erro.message);
-        }
-    }
-
-    const dados = await consulta();
-
-    if (redisClient.isReady) {
-        try {
-            await redisClient.setEx(chave, 60, JSON.stringify(dados));
-            console.log(`Cache armazenado: ${chave}`);
-        } catch (erro) {
-            console.error('Erro ao armazenar cache:', erro.message);
-        }
-    }
-
-    return dados;
+    return await consulta();
 }
 function autenticarToken(req, res, next) {
     const autorizacao = req.headers['authorization'];
