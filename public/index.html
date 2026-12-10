@@ -3,61 +3,68 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>EntregaJá</title>
-
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-
     <header>
         <h1>EntregaJá</h1>
         <p>Seu delivery de comida</p>
     </header>
 
     <section id="login-section">
-        <h2>Login</h2>
+        <div id="area-login">
+            <h2>Entre na sua conta</h2>
 
-        <form id="login-form">
-            <input
-                type="email"
-                id="email"
-                placeholder="E-mail"
-                required
-            >
+            <form id="login-form">
+                <input type="email" id="email" placeholder="E-mail" required>
+                <input type="password" id="senha" placeholder="Senha" required>
+                <button type="submit">Entrar</button>
+            </form>
 
-            <input
-                type="password"
-                id="senha"
-                placeholder="Senha"
-                required
-            >
+            <p id="login-mensagem"></p>
 
-            <button type="submit">Entrar</button>
-        </form>
+            <p>Ainda não tem conta?</p>
+            <button type="button" id="mostrar-cadastro">Criar conta</button>
+        </div>
 
-        <p id="login-mensagem"></p>
+        <div id="area-cadastro" hidden>
+            <h2>Crie sua conta</h2>
 
-    <div id="usuario-logado"></div>
+            <form id="cadastro-form">
+                <input type="text" id="cadastro-nome"
+                    placeholder="Nome completo" required maxlength="100">
 
-    <button id="logout-button">Sair</button>
-    
+                <input type="email" id="cadastro-email"
+                    placeholder="E-mail" required maxlength="150">
+
+                <input type="password" id="cadastro-senha"
+                    placeholder="Senha" required minlength="8">
+
+                <input type="password" id="confirmar-senha"
+                    placeholder="Confirmar senha" required minlength="8">
+
+                <button type="submit">Criar conta</button>
+            </form>
+
+            <p id="cadastro-mensagem"></p>
+
+            <button type="button" id="voltar-login">Voltar ao login</button>
+        </div>
+
+        <div id="usuario-logado"></div>
+        <button id="logout-button" type="button">Sair</button>
     </section>
 
     <main>
-
         <h2>Restaurantes</h2>
-
         <div id="restaurantes" class="lista"></div>
 
         <h2>Produtos</h2>
-
         <div id="produtos" class="lista"></div>
-
     </main>
 
     <script src="app.js"></script>
-
 </body>
 </html>

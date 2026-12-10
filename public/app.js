@@ -115,3 +115,53 @@ logoutButton.addEventListener('click', () => {
 
     window.location.reload();
 });
+
+// Alternar entre login e cadastro
+document.getElementById('mostrar-cadastro').addEventListener('click', () => {
+    document.getElementById('area-login').hidden = true;
+    document.getElementById('area-cadastro').hidden = false;
+});
+
+document.getElementById('voltar-login').addEventListener('click', () => {
+    document.getElementById('area-cadastro').hidden = true;
+    document.getElementById('area-login').hidden = false;
+});
+
+// Criar usuário no banco de dados
+document.getElementById('cadastro-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const nome = document.getElementById('cadastro-nome').value.trim();
+    const email = document.getElementById('cadastro-email').value.trim();
+    const senha = document.getElementById('cadastro-senha').value;
+    const confirmarSenha = document.getElementById('confirmar-senha').value;
+    const mensagem = document.getElementById('cadastro-mensagem');
+
+    if (senha !== confirmarSenha) {
+        mensagem.textContent = 'As senhas não coincidem.';
+        return;
+    }
+
+    try {
+        const resposta = await fetch('/api/usuarios', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ nome, email, senha })
+        });
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+            mensagem.textContent = dados.erro || 'Erro ao criar conta.';
+            return;
+        }
+
+        mensagem.textContent = 'Conta criada com sucesso! Agora você pode entrar.';
+        document.getElementById('cadastro-form').reset();
+
+    } catch (erro) {
+        mensagem.textContent = 'Erro ao conectar com o servidor.';
+    }
+});
